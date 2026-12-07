@@ -1,29 +1,39 @@
 "use server"
 
 import { cookies } from "next/headers"
-import { redirect } from "next/navigation";
+import { redirect } from "next/navigation"
+import { clearAuthCookieOptions } from "@/lib/authCookies"
+import { sanitizeReturnTo } from "@/lib/safeRedirect"
 
-export const logout = async(returnTo?: string, restaurantId?: string) => {
-    const response = await fetch(`${process.env.BACKEND_URL}/api/auth/auth/logout`, {
-        method: "POST",
-        headers:{
-            Authorization: `Bearer ${(await cookies()).get("accessToken")?.value}`,
-            cookie: `refreshToken=${(await cookies()).get("refreshToken")?.value }`
+export const logout = async (returnTo?: string, restaurantId?: string) => {
+    const cookieStore = await cookies()
+    const backendUrl = process.env.BACKEND_URL
+    const accessToken = cookieStore.get("accessToken")?.value
+    const refreshToken = cookieStore.get("refreshToken")?.value
+
+    if (backendUrl && refreshToken) {
+        try {
+            await fetch(`${backendUrl}/api/auth/auth/logout`, {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${accessToken ?? ""}`,
+                    cookie: `refreshToken=${refreshToken}`,
+                },
+                cache: "no-store",
+            })
+        } catch {
+            // Local cookies are still cleared below.
         }
-    })
-
-    if(!response.ok){
-        console.log("Logout Failed: ", response.status);
-        return false
     }
 
-    const cookieStore = await cookies()
-    cookieStore.set({ name: "accessToken", value: "", expires: new Date(0), path: "/" })
-    cookieStore.set({ name: "refreshToken", value: "", expires: new Date(0), path: "/" })
+    cookieStore.set({ name: "accessToken", value: "", ...clearAuthCookieOptions() })
+    cookieStore.set({ name: "refreshToken", value: "", ...clearAuthCookieOptions() })
 
     const loginParams = new URLSearchParams()
-    if (restaurantId) loginParams.set('restaurantId', restaurantId)
-    if (returnTo) loginParams.set('returnTo', returnTo)
+    const safeRestaurantId = typeof restaurantId === "string" && /^\d+$/.test(restaurantId) ? restaurantId : ""
+    if (safeRestaurantId) loginParams.set("restaurantId", safeRestaurantId)
+    const safeReturnTo = sanitizeReturnTo(returnTo)
+    if (safeReturnTo !== "/") loginParams.set("returnTo", safeReturnTo)
 
-    redirect(loginParams.toString() ? `/login?${loginParams.toString()}` : '/login')
+    redirect(loginParams.toString() ? `/login?${loginParams.toString()}` : "/login")
 }

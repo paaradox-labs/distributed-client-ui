@@ -1,15 +1,19 @@
 'use server';
-import {parseSetCookie} from 'cookie';
+import { parseSetCookie } from 'cookie';
 import { cookies } from 'next/headers';
+import { authCookieOptions } from '@/lib/authCookies';
 
-export default async function login(prevState: {type: string, message: unknown} | null, formData:FormData) {
+export default async function login(prevState: { type: string; message: unknown } | null, formData: FormData) {
     const email = formData.get('email');
     const password = formData.get('password');
-    // todo: do request data validation
 
-    // call auth service    
+    const backendUrl = process.env.BACKEND_URL;
+    if (!backendUrl) {
+        return { type: 'error', message: 'Authentication service is unavailable' };
+    }
+
     try {
-        const response = await fetch(`${process.env.BACKEND_URL}/api/auth/auth/login`, {
+        const response = await fetch(`${backendUrl}/api/auth/auth/login`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -18,20 +22,20 @@ export default async function login(prevState: {type: string, message: unknown} 
                 email,
                 password,
             }),
+            cache: 'no-store',
         });
 
         if (!response.ok) {
-            const error = await response.json();
-            console.log('error', error);
+            const error = await response.json().catch(() => ({}));
             return {
                 type: 'error',
-                message: error.errors[0].msg,
+                message: error?.errors?.[0]?.msg || 'Login failed',
             };
         }
 
         const c = response.headers.getSetCookie();
-        const accessToken = c.find((cookie) => cookie.includes('accessToken'));
-        const refreshToken = c.find((cookie) => cookie.includes('refreshToken'));
+        const accessToken = c.find((cookie) => cookie.startsWith('accessToken='));
+        const refreshToken = c.find((cookie) => cookie.startsWith('refreshToken='));
 
         if (!accessToken || !refreshToken) {
             return {
@@ -43,10 +47,7 @@ export default async function login(prevState: {type: string, message: unknown} 
         const parsedAccessToken = parseSetCookie(accessToken);
         const parsedRefreshToken = parseSetCookie(refreshToken);
 
-        if (
-            !parsedAccessToken.value ||
-            !parsedRefreshToken.value
-        ) {
+        if (!parsedAccessToken.value || !parsedRefreshToken.value) {
             return {
                 type: 'error',
                 message: 'Malformed auth cookies received!',
@@ -54,34 +55,30 @@ export default async function login(prevState: {type: string, message: unknown} 
         }
 
         const cookieStore = await cookies();
+        const options = authCookieOptions();
 
         cookieStore.set({
             name: 'accessToken',
             value: parsedAccessToken.value,
             expires: parsedAccessToken.expires,
-            httpOnly: true,
-            path: '/',
-            sameSite: 'lax',
+            ...options,
         });
 
         cookieStore.set({
             name: 'refreshToken',
             value: parsedRefreshToken.value,
             expires: parsedRefreshToken.expires,
-            httpOnly: true,
-            path: '/',
-            sameSite: 'lax',
+            ...options,
         });
 
         return {
             type: 'success',
             message: 'Login successful!',
         };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
         return {
             type: 'error',
-            message: err.message
+            message: err instanceof Error ? err.message : 'Login failed',
         };
     }
 }

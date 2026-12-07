@@ -10,6 +10,7 @@ import { useFormStatus } from 'react-dom';
 import { LoaderCircle } from 'lucide-react';
 import login from '@/lib/actions/login';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { sanitizeReturnTo } from '@/lib/safeRedirect';
 
 const SubmitButton = () => {
     const { pending } = useFormStatus();
@@ -38,7 +39,7 @@ const LoginForm = () => {
 
     const router = useRouter()
     const searchParams = useSearchParams()
-    const returnTo = searchParams.get('returnTo') || '/'
+    const returnTo = sanitizeReturnTo(searchParams.get('returnTo'))
 
     useEffect(() => {
         if(state?.type === "success") {

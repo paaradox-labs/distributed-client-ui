@@ -1,22 +1,20 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
 import React, { useCallback, useEffect, useRef } from 'react';
-import * as jose from 'jose';
 
 const Refresher = ({ children }: { children: React.ReactNode }) => {
-    const timeoutId = useRef<NodeJS.Timeout | undefined>(undefined);
+    const timeoutId = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const refreshAccessTokenRef = useRef<(() => Promise<void>) | null>(null);
 
-    const getAccessToken = async () => {
-        const res = await fetch('/api/auth/accessToken');
-
-        if (!res.ok) {
-            return;
+    const getSessionExpiresAt = async (): Promise<number | null> => {
+        try {
+            const res = await fetch('/api/auth/session', { cache: 'no-store' });
+            if (!res.ok) return null;
+            const data = (await res.json()) as { expiresAt?: unknown };
+            return typeof data.expiresAt === 'number' ? data.expiresAt : null;
+        } catch {
+            return null;
         }
-
-        const accessToken = await res.json();
-        return accessToken.token;
     };
 
     const startRefresh = useCallback(async () => {
@@ -24,59 +22,46 @@ const Refresher = ({ children }: { children: React.ReactNode }) => {
             clearTimeout(timeoutId.current);
         }
 
-        try {
-            const accessToken = await getAccessToken();
+        const expiresAt = await getSessionExpiresAt();
+        if (!expiresAt) return;
 
-            if (!accessToken) {
-                return;
-            }
-
-            const token = await jose.decodeJwt(accessToken);
-            const exp = token.exp! * 1000; // Convert to Milliseconds
-
-            const currentTime = Date.now();
-            const refreshTime = exp - currentTime - 5000;
-
-            console.log(`Current time: ${new Date(currentTime).toISOString()}`);
-            console.log(`Token expiry time: ${new Date(exp).toISOString()}`);
-            console.log(
-                `Scheduled refresh time: ${new Date(currentTime + refreshTime).toISOString()}`
-            );
-
-            timeoutId.current = setTimeout(() => {
-                refreshAccessTokenRef.current?.();
-                console.log('Access token is refreshing...');
-            }, refreshTime);
-        } catch (_err: any) {}
+        const refreshTime = Math.max(expiresAt - Date.now() - 5000, 0);
+        timeoutId.current = setTimeout(() => {
+            refreshAccessTokenRef.current?.();
+        }, refreshTime);
     }, []);
 
     const refreshAccessToken = useCallback(async () => {
         try {
-            const res = await fetch('/api/auth/refresh', { method: 'POST' });
+            const res = await fetch('/api/auth/refresh', {
+                method: 'POST',
+                credentials: 'same-origin',
+            });
 
             if (!res.ok) {
-                console.log('Failed to refresh access token');
                 return;
             }
-        } catch (err: any) {
-            console.error(`Error while refreshing the token`, err);
+        } catch (err) {
+            console.error('Error while refreshing the token', err);
+            return;
         }
 
-        startRefresh();
+        await startRefresh();
     }, [startRefresh]);
 
     useEffect(() => {
         refreshAccessTokenRef.current = refreshAccessToken;
-    });
+    }, [refreshAccessToken]);
 
     useEffect(() => {
-        startRefresh();
+        void startRefresh();
 
         return () => {
-            clearTimeout(timeoutId.current);
+            if (timeoutId.current) clearTimeout(timeoutId.current);
         };
-    }, [timeoutId, startRefresh]);
-    return <div>{children}</div>;
+    }, [startRefresh]);
+
+    return <>{children}</>;
 };
 
 export default Refresher;
