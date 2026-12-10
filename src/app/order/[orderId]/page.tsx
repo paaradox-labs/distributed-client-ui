@@ -34,10 +34,10 @@ const SingleOrder = ({params}: {params: Promise<{orderId: string}>}) => {
 };
 
 const SingleOrderContent = async({params}: {params: Promise<{orderId: string}>}) => {
+    const accessToken = (await cookies()).get("accessToken")?.value
     const response = await fetch(`${process.env.BACKEND_URL}/api/order/orders/${(await params).orderId}?fields=address,paymentStatus,paymentMode`,{
-        headers:{
-            "Authorization": `Bearer ${(await cookies()).get("accessToken")?.value}`
-        }
+        headers: accessToken ? { "Authorization": `Bearer ${accessToken}` } : {},
+        cache: "no-store",
     })
 
     if (response.status === 404) {

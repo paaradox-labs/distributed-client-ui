@@ -66,10 +66,10 @@ const Orders = () => {
 
 const OrdersContent = async () => {
 
+    const accessToken = (await cookies()).get("accessToken")?.value
     const response = await fetch (`${process.env.BACKEND_URL}/api/order/orders/mine`, {
-        headers: {
-            "Authorization": `Bearer ${(await cookies()).get("accessToken")?.value}`
-        }
+        headers: accessToken ? { "Authorization": `Bearer ${accessToken}` } : {},
+        cache: "no-store",
     });
 
     if(!response.ok){

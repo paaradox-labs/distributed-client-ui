@@ -58,7 +58,7 @@ export default function CustomerForm() {
         mutationFn: async(data: OrderData) => {
             const idempotencyKey = idempotencyKeyRef.current
                 ? idempotencyKeyRef.current
-                : (idempotencyKeyRef.current = uuidv7() + customer?._id);
+                : (idempotencyKeyRef.current = uuidv7())
             return await createOrder(data, idempotencyKey).then(res => res.data)
         },
         retry: 3,
@@ -93,7 +93,6 @@ export default function CustomerForm() {
             cart: cart.cartItems,
             couponCode: chosenCouponCode.current ? chosenCouponCode.current : "",
             tenantId: tenantId,
-            customerId: customer ? customer._id : "",
             comment:  data.comment,
             address: data.address,
             paymentMode: data.paymentMode

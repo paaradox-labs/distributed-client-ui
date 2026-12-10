@@ -1,6 +1,7 @@
 /* eslint-disable react-hooks/refs */
 'use client'
 import { setInitialCartItems } from '@/lib/store/features/cart/cartSlice'
+import { sanitizeCartItems } from '@/lib/cartValidation'
 import { AppStore, makeStore } from '@/lib/store/store'
 import { useEffect, useRef } from 'react'
 import { Provider } from 'react-redux'
@@ -20,15 +21,19 @@ export default function StoreProvider({
   // Hydrate persisted cart AFTER mount so the first client render
   // matches the server-rendered HTML (avoids hydration mismatch).
   useEffect(() => {
-    const cartItems = window.localStorage.getItem("cartItems")
-    if (!cartItems) return
+    const stored = window.localStorage.getItem("cartItems")
+    if (!stored) return
     try {
-      const parsedItems = JSON.parse(cartItems)
-      if (Array.isArray(parsedItems)) {
-        storeRef.current?.dispatch(setInitialCartItems(parsedItems))
+      const parsedItems = JSON.parse(stored)
+      const safeItems = sanitizeCartItems(parsedItems)
+      if (safeItems.length > 0) {
+        storeRef.current?.dispatch(setInitialCartItems(safeItems))
       }
-    } catch (error) {
-      console.log(error)
+      if (!Array.isArray(parsedItems) || safeItems.length !== parsedItems.length) {
+        window.localStorage.setItem("cartItems", JSON.stringify(safeItems))
+      }
+    } catch {
+      window.localStorage.removeItem("cartItems")
     }
   }, [])
 
