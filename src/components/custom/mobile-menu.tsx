@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Phone, Menu as MenuIcon, X } from "lucide-react"
+import { Menu as MenuIcon, X } from "lucide-react"
 import { usePathname, useSearchParams } from "next/navigation"
 import { Button } from "../ui/button"
 
@@ -91,10 +91,7 @@ const MobileMenu = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
             </li>
           </ul>
 
-          <div className="flex items-center gap-3 px-4 py-3 border-t border-b border-gray-100 font-medium text-gray-700">
-            <Phone className="h-5 w-5 text-primary shrink-0" />
-            <span>+91 9800 098 998</span>
-          </div>
+
 
           <div className="mt-auto">
             {isLoggedIn ? (

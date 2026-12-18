@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -68,11 +69,13 @@ const Orders = () => {
 const OrdersContent = async () => {
 
     const accessToken = (await cookies()).get("accessToken")?.value
+    if (!accessToken) redirect("/login?returnTo=%2Forders");
     const response = await fetch (`${process.env.BACKEND_URL}/api/order/orders/mine`, {
         headers: accessToken ? { "Authorization": `Bearer ${accessToken}` } : {},
         cache: "no-store",
     });
 
+    if (response.status === 401) redirect("/login?returnTo=%2Forders");
     if(!response.ok){
         throw new Error("Error fetching my orders")
     }

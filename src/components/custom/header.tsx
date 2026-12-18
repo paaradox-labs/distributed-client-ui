@@ -1,6 +1,5 @@
 import Link from "next/link"
 import { Suspense } from "react"
-import { Phone } from "lucide-react"
 import { Button } from "../ui/button"
 import MobileMenu from "./mobile-menu"
 import CartCounter from "./cart-counter-wrapper"
@@ -52,7 +51,6 @@ const Header = () => {
         <div className="hidden items-center gap-5 text-sm font-medium md:flex md:mr-3">
           <Link href="/">Menu</Link>
           <Link href="/orders">Orders</Link>
-          <a href="tel:+919800098998" aria-label="Call Papa Pizza"><Phone className="size-4" /></a>
         </div>
         <Suspense fallback={null}><TenantSection /></Suspense>
         <div className="hidden items-center gap-2 md:flex">
