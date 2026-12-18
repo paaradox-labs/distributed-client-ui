@@ -1,63 +1,34 @@
-import { TabsList, TabsTrigger, TabsContent, Tabs } from '@/components/ui/tabs'
-import ProductCard from './product-card'
-import { getCategories, getProducts } from '@/lib/data/catalog'
+import { getCategories, getProducts, getTenants } from "@/lib/data/catalog"
+import Link from "next/link"
+import { ChevronRight, MapPin } from "lucide-react"
+import Menu from "./menu"
 
-const ProductList = async( {restaurantId}: {restaurantId: string } ) => {
-
-      const [categories, products] = await Promise.all([
-        getCategories(),
-        getProducts(restaurantId),
-      ])
-
-  if (!categories.length || !products.length) {
+export default async function ProductList({restaurantId}: {restaurantId: string}) {
+  if (!restaurantId) {
+    const restaurants = await getTenants()
     return (
-      <section>
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-20 lg:py-24 text-center">
-          <p className="text-muted-foreground">No products available for this restaurant.</p>
+      <section className="mx-auto max-w-lg">
+        <h2 className="mb-4 text-center text-muted-foreground">Choose a restaurant to see its menu.</h2>
+        <div className="divide-y overflow-hidden rounded-2xl border bg-card">
+          {restaurants.map(restaurant => (
+            <Link href={`/?restaurantId=${restaurant.id}`} key={restaurant.id}
+              className="flex items-center gap-4 p-5 hover:bg-accent">
+              <MapPin className="size-5 shrink-0 text-primary" />
+              <div className="flex-1">
+                <h3 className="font-semibold">{restaurant.name}</h3>
+                <p className="text-sm text-muted-foreground">{restaurant.address}</p>
+              </div>
+              <ChevronRight className="size-4" />
+            </Link>
+          ))}
+          {!restaurants.length && <p className="p-5">No restaurants available right now.</p>}
         </div>
       </section>
     )
   }
-
-  return (
-        <section>
-      <div  className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 md:py-20 lg:py-24">
-          <Tabs defaultValue={categories[0]._id}>
-    <TabsList>
-      {
-        categories.map((category) => {
-          return (
-                  <TabsTrigger value={category._id} key={category._id} className="text-md">{category.name}</TabsTrigger>
-          )
-        })
-      }
-    </TabsList>
-    {
-      categories.map((category) => {
-        const filteredProducts = products.filter(
-          (product) => product.category._id === category._id
-        )
-        return (
-          <TabsContent key={category._id} value={category._id}>
-        {filteredProducts.length > 0 ? (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
-        {filteredProducts.map((product) => (
-        <ProductCard product={product} key={product._id} />
-      ))}
-    </div>
-    ) : (
-      <p className="text-muted-foreground text-center py-12">
-        No products available
-      </p>
-    )}
-    </TabsContent>
-        )
-      })
-    }
-</Tabs>
-      </div>
-    </section>
-  )
+  const [categories, products] = await Promise.all([getCategories(), getProducts(restaurantId)])
+  if (!products.length) {
+    return <p className="text-center text-muted-foreground">No products available at this restaurant.</p>
+  }
+  return <Menu key={restaurantId} products={products} categories={categories} />
 }
-
-export default ProductList

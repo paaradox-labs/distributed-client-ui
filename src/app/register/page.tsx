@@ -1,5 +1,5 @@
 'use client';
-import Image from 'next/image';
+
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,7 @@ const SubmitButton = () => {
     const { pending } = useFormStatus();
 
     return (
-        <Button>
+        <Button size="lg" disabled={pending}>
             {pending ? (
                 <div className="flex items-center gap-2">
                     <LoaderCircle className="animate-spin" />
@@ -42,9 +42,9 @@ export default function SignUpPage() {
     }, [router, state]);
 
     return (
-        <div className="w-full lg:grid lg:min-h-[600px] lg:grid-cols-2 xl:min-h-[800px]">
-            <div className="flex items-center justify-center py-12">
-                <div className="mx-auto grid w-[350px] gap-6">
+        <div className="mx-auto max-w-md px-4">
+            <div className="mt-10 rounded-2xl border bg-card p-6 sm:p-8">
+                <div className="grid gap-6">
                     <div className="grid gap-2 text-center">
                         <p
                             aria-live="polite"
@@ -53,9 +53,9 @@ export default function SignUpPage() {
                             }`}>
                             {state?.message as string}
                         </p>
-                        <h1 className="text-3xl font-bold">Signup</h1>
+                        <h1 className="text-3xl font-bold">Create your account</h1>
                         <p className="text-balance text-muted-foreground">
-                            Enter your information to create an account
+                            Save addresses and track your orders.
                         </p>
                     </div>
                     <form action={formAction}>
@@ -104,16 +104,6 @@ export default function SignUpPage() {
                         </Link>
                     </div>
                 </div>
-            </div>
-            <div className="hidden bg-muted lg:block">
-                <Image
-                    src="/image.png"
-                    width={1920}
-                    height={1080}
-                    style={{ objectFit: 'cover' }}
-                    alt="Image"
-                    className="h-screen"
-                />
             </div>
         </div>
     );

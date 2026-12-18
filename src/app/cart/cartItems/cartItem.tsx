@@ -14,16 +14,16 @@ const CartItem = ({ item }: { item: Item }) => {
         <>
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-0 py-4">
                 <div className="flex items-center gap-4 flex-1 min-w-0">
-                    <Image src={item.image} width={80} height={80} alt={item.name} className="rounded-lg shrink-0 w-20 h-20 object-cover" />
+                    <Image src={item.image} width={80} height={80} alt={item.name} className="rounded-lg shrink-0 w-20 h-20 object-contain" />
                     <div className="min-w-0">
                         <h2 className="font-bold text-sm sm:text-base truncate">{item.name}</h2>
-                        <p className="text-xs text-gray-500 truncate">
+                        <p className="text-sm text-muted-foreground break-words">
                             {Object.values(item.chosenConfiguration.priceConfiguration)
                                 .map((value) => value)
                                 .join(', ')}
                         </p>
                         {item.chosenConfiguration.selectedToppings.length > 0 && (
-                            <p className="text-xs text-gray-500 truncate">
+                            <p className="text-sm text-muted-foreground break-words">
                                 {item.chosenConfiguration.selectedToppings
                                     .map((topping) => topping.name)
                                     .join(', ')}
@@ -38,7 +38,7 @@ const CartItem = ({ item }: { item: Item }) => {
                         }}>{item.qty}</QtyChanger>
                     </div>
                     <div className="font-bold text-sm sm:text-base whitespace-nowrap">&#8377;{total * item.qty}</div>
-                    <button className="text-gray-400 hover:text-destructive transition-colors p-1" onClick={() => {
+                    <button aria-label={`Remove ${item.name}`} className="text-muted-foreground hover:text-destructive transition-colors p-1" onClick={() => {
                         dispatch(changeQty({hash: item.hash as string, qty: 0}))
                     }}>
                         <Trash2 size={18} />

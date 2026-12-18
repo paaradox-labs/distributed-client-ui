@@ -1,64 +1,46 @@
-'use client';
+"use client"
 
-import { Step, StepItem, Stepper, useStepper } from '@/components/stepper';
-import { getSingleOrder } from '@/lib/http/api';
-import { Order } from '@/lib/types';
-import { useQuery } from '@tanstack/react-query';
-import { CheckCheck, FileCheck, Microwave, Package, PackageCheck } from 'lucide-react';
-import { useEffect } from 'react';
+import { getSingleOrder } from "@/lib/http/api"
+import { useQuery } from "@tanstack/react-query"
+import { Check, Bike, Pizza, PackageCheck, ClipboardCheck, House } from "lucide-react"
 
-const steps = [
-    { label: 'Received', icon: FileCheck, description: 'We are confirming your order' },
-    { label: 'Confirmed', icon: Package, description: 'We have started preparing your order' },
-    { label: 'Prepared', icon: Microwave, description: 'Ready for the pickup' },
-    { label: 'Out for delivery', icon: PackageCheck, description: 'Driver is on the way' },
-    { label: 'Delivered', icon: CheckCheck, description: 'Order completed' },
-] satisfies StepItem[];
+const stages = [
+  { value: "received", label: "Received", icon: ClipboardCheck },
+  { value: "confirmed", label: "Confirmed", icon: Pizza },
+  { value: "prepared", label: "Prepared", icon: PackageCheck },
+  { value: "out_for_delivery", label: "Out for delivery", icon: Bike },
+  { value: "delivered", label: "Delivered", icon: House },
+]
 
-const statusMapping = {
-    received: 0,
-    confirmed: 1,
-    prepared: 2,
-    out_for_delivery: 3,
-    delivered: 4,
-} as { [key: string]: number };
-
-const StepperChanger = ({orderId}: {orderId: string}) => {
-    const { setStep } = useStepper();
-
-    const {data} = useQuery<Order>({
-        queryKey: ["order", orderId],
-        queryFn: async() => {
-            return await getSingleOrder(orderId).then((res) => res.data);
-        },
-        refetchInterval: 1000 * 30, // Making a refetech on every 30 secs. 
-    })
-
-    useEffect(() => {
-        if(data){
-             const currentStep = statusMapping[data.orderStatus] || 0;
-            setStep(currentStep + 1);
-        }
-    },[data, setStep])
-
-    return <></>
+export default function OrderStatus({ orderId, initialStatus }: { orderId: string, initialStatus?: string }) {
+  const { data, isError } = useQuery({
+    queryKey: ["order", orderId],
+    queryFn: async () => (await getSingleOrder(orderId)).data,
+    refetchInterval: 30000,
+  })
+  const status = data?.orderStatus ?? initialStatus
+  const current = stages.findIndex(stage => stage.value === status)
+  return (
+    <div aria-live="polite">
+      {current < 0 ? (
+        <p className="capitalize">{status?.replaceAll("_", " ") || "Checking order status…"}</p>
+      ) : (
+        <ol className="grid gap-2 sm:grid-cols-5">
+          {stages.map((stage, index) => {
+            const Icon = index < current ? Check : stage.icon
+            return (
+              <li key={stage.value} aria-current={current === index ? "step" : undefined}
+                className="flex items-center gap-3 rounded-xl p-3 text-sm sm:flex-col sm:text-center aria-[current=step]:bg-accent aria-[current=step]:font-semibold">
+                <span className={index <= current ? "rounded-full bg-primary p-2 text-white" : "rounded-full bg-muted p-2 text-muted-foreground"}>
+                  <Icon className="size-5" />
+                </span>
+                {stage.label}
+              </li>
+            )
+          })}
+        </ol>
+      )}
+      {isError && <p className="mt-3 text-sm text-destructive">Unable to refresh. Retrying in 30 seconds.</p>}
+    </div>
+  )
 }
-
-const OrderStatus = ({orderId}: {orderId: string}) => {
-    return (
-        <Stepper
-            initialStep={0}
-            steps={steps}
-            variant="circle-alt"
-            responsive
-            className="py-6 md:py-8"
-        >
-            {steps.map(({ label, icon }) => {
-                return <Step key={label} label={label} icon={icon} checkIcon={icon}></Step>;
-            })}
-            <StepperChanger orderId={orderId} />
-        </Stepper>
-    );
-};
-
-export default OrderStatus;

@@ -2,24 +2,18 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { Phone, ShoppingBasket, Menu as MenuIcon, X } from "lucide-react"
+import { Phone, Menu as MenuIcon, X } from "lucide-react"
 import { usePathname, useSearchParams } from "next/navigation"
 import { Button } from "../ui/button"
-import { useAppSelector } from "@/lib/store/hooks"
+
 import { logout } from "@/lib/actions/logout"
 
 const MobileMenu = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const searchParams = useSearchParams()
   const pathname = usePathname()
-  const cartItems = useAppSelector((state) => state.cart.cartItems)
-  const cartCount = cartItems.reduce((acc, item) => acc + item.qty, 0)
   const restaurantId = searchParams.get('restaurantId') || undefined
   const returnTo = searchParams.toString() ? `${pathname}?${searchParams.toString()}` : pathname
-
-  const cartHref = restaurantId
-    ? `/cart?restaurantId=${restaurantId}`
-    : '/cart'
 
   const loginHref = (() => {
     const params = new URLSearchParams()
@@ -41,17 +35,6 @@ const MobileMenu = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
   return (
     <>
       <div className="flex md:hidden items-center gap-4">
-        <div className="relative">
-          <Link href={cartHref}>
-            <ShoppingBasket className="hover:text-primary transition-colors h-6 w-6" />
-          </Link>
-          {cartCount > 0 && (
-            <span className="absolute -top-3 -right-3 h-5 w-5 flex items-center justify-center rounded-full bg-primary font-bold text-white text-xs">
-              {cartCount > 99 ? '99+' : cartCount}
-            </span>
-          )}
-        </div>
-
         <button
           onClick={() => setIsMobileMenuOpen(true)}
           className="p-1 text-gray-600 hover:text-primary focus:outline-none transition-colors"
@@ -70,8 +53,8 @@ const MobileMenu = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
       />
 
       {/* Drawer */}
-      <div
-        className={`fixed top-0 right-0 z-50 h-full w-72 bg-white shadow-2xl transform transition-transform duration-300 ease-in-out md:hidden ${
+      <div inert={!isMobileMenuOpen}
+        className={`fixed top-0 right-0 z-50 h-full w-72 bg-background shadow-xl transform transition-transform duration-300 ease-in-out md:hidden ${
           isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
@@ -120,12 +103,12 @@ const MobileMenu = ({ isLoggedIn }: { isLoggedIn: boolean }) => {
                   setIsMobileMenuOpen(false)
                   await logout(returnTo, restaurantId)
                 }}
-                className="w-full py-6 rounded-full font-bold text-base shadow-md shadow-primary/10"
+                className="w-full h-10"
               >
                 Logout
               </Button>
             ) : (
-              <Button asChild className="w-full py-6 rounded-full font-bold text-base shadow-md shadow-primary/10">
+              <Button asChild className="w-full h-10">
                 <Link href={loginHref} onClick={() => setIsMobileMenuOpen(false)}>
                   Login
                 </Link>

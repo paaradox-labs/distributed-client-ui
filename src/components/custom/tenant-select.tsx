@@ -16,14 +16,17 @@ const TenantSelector = ({restaurants}: {restaurants: {data: Tenant[]}}) => {
     useEffect(() => {
         const urlId = searchParams.get("restaurantId")
         const storedId = localStorage.getItem('restaurantId')
-        if (storedId && !urlId) {
+        if (urlId && restaurants.data.some(restaurant => String(restaurant.id) === urlId)) {
+            localStorage.setItem('restaurantId', urlId)
+            document.cookie = `restaurantId=${encodeURIComponent(urlId)}; path=/; max-age=2592000`
+        } else if (storedId && !urlId && restaurants.data.some(restaurant => String(restaurant.id) === storedId)) {
             // Effects should update external systems; the URL here acts as
             // one. The Select re-renders from the updated searchParams.
             const params = new URLSearchParams(searchParams.toString())
             params.set('restaurantId', storedId)
             router.replace(`?${params.toString()}`)
         }
-    }, [searchParams, router])
+    }, [searchParams, router, restaurants.data])
 
     const handleValueChange = (value:string) => {
         localStorage.setItem('restaurantId', value)
@@ -33,8 +36,8 @@ const TenantSelector = ({restaurants}: {restaurants: {data: Tenant[]}}) => {
 
   return (
          <Select value={value} onValueChange={handleValueChange}>
-            <SelectTrigger className="w-[140px] sm:w-[180px] focus-visible:ring-0 focus:ring-0 focus-visible:border-input text-xs sm:text-sm h-9 sm:h-10">
-              <SelectValue placeholder="Select Restaurant" />
+            <SelectTrigger aria-label="Restaurant" className="max-w-[31vw] sm:max-w-52 text-xs sm:text-sm [&_[data-slot=select-value]]:truncate">
+              <SelectValue placeholder="Restaurant" />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>

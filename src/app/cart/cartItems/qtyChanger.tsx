@@ -1,30 +1,15 @@
-import { Minus, Plus } from 'lucide-react';
-import React from 'react';
+import { Minus, Plus } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
-interface IProps {
-    handleQtyChange: (qty: number) => void;
-    children: React.ReactNode;
+export default function QtyChanger({ handleQtyChange, children }: {
+  handleQtyChange: (qty: number) => void
+  children: React.ReactNode
+}) {
+  return (
+    <div className="flex items-center rounded-lg border bg-background">
+      <Button variant="ghost" size="icon" aria-label="Decrease quantity" disabled={children === 1} onClick={() => handleQtyChange(-1)}><Minus /></Button>
+      <span className="w-8 text-center tabular-nums">{children}</span>
+      <Button variant="ghost" size="icon" aria-label="Increase quantity" disabled={children === 100} onClick={() => handleQtyChange(1)}><Plus /></Button>
+    </div>
+  )
 }
-const QtyChanger = ({ handleQtyChange, children }: IProps) => {
-    return (
-        <div className="flex items-center bg-gray-100 rounded-full">
-            <button
-                onClick={() => {
-                    handleQtyChange(-1);
-                }}
-                className="w-10 h-10 rounded-full hover:bg-gray-200 flex items-center justify-center">
-                <Minus size={16} />
-            </button>
-            <div className="w-8 text-center">{children}</div>
-            <button
-                onClick={() => {
-                    handleQtyChange(1);
-                }}
-                className="w-10 h-10 rounded-full hover:bg-gray-200 flex items-center justify-center">
-                <Plus size={16} />
-            </button>
-        </div>
-    );
-};
-
-export default QtyChanger;

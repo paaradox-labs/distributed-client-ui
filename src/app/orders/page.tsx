@@ -15,7 +15,7 @@ import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase().replaceAll("_", " ");
 
 const paymentStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
@@ -44,16 +44,17 @@ const orderStatusVariant = (status: string) => {
  */
 const Orders = () => {
     return (
-        <div className="max-w-6xl mx-auto px-4 md:px-8 mt-8 mb-12">
+        <div className="max-w-[1100px] mx-auto px-4 md:px-5 mb-12">
+            <h1 className="page-title">Your <em>orders.</em></h1>
             <Suspense
                 fallback={
                     <Card>
                         <CardHeader className="px-6 md:px-8">
-                            <CardTitle className="text-2xl">Orders</CardTitle>
-                            <CardDescription className="text-base">My complete order history.</CardDescription>
+                            <CardTitle className="text-lg">Order history</CardTitle>
+                            <CardDescription className="text-base">Track deliveries and review past purchases.</CardDescription>
                         </CardHeader>
                         <CardContent className="px-6 md:px-8">
-                            <div className="h-64 bg-gray-50 rounded animate-pulse" />
+                            <div className="h-64 bg-muted rounded animate-pulse" />
                         </CardContent>
                     </Card>
                 }
@@ -81,12 +82,12 @@ const OrdersContent = async () => {
     return (
         <Card>
                 <CardHeader className="px-6 md:px-8">
-                    <CardTitle className="text-2xl">Orders</CardTitle>
-                    <CardDescription className="text-base">My complete order history.</CardDescription>
+                    <CardTitle className="text-lg">Order history</CardTitle>
+                    <CardDescription className="text-base">Track deliveries and review past purchases.</CardDescription>
                 </CardHeader>
                 <CardContent className="px-6 md:px-8">
                     {orders.length === 0 ? (
-                        <div className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed border-muted-foreground/20 rounded-lg">
+                        <div className="flex flex-col items-center justify-center py-16 text-center bg-background rounded-lg">
                             <ShoppingBag className="h-16 w-16 text-muted-foreground mb-6" />
                             <h3 className="text-xl font-semibold mb-2">No orders yet</h3>
                             <p className="text-muted-foreground max-w-sm mb-6">
@@ -99,17 +100,17 @@ const OrdersContent = async () => {
                     ): (
                         <>
                             {/* Desktop table */}
-                            <div className="hidden md:block">
+                            <div className="hidden lg:block">
                                 <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead className="w-[100px] text-center">ID</TableHead>
+                                        <TableHead className="w-[100px] text-center">Order</TableHead>
                                         <TableHead className="text-center">Payment Status</TableHead>
                                         <TableHead className="text-center">Payment Method</TableHead>
-                                        <TableHead className="text-center">Date Time</TableHead>
+                                        <TableHead className="text-center">Placed</TableHead>
                                         <TableHead>Order Status</TableHead>
                                         <TableHead className="text-right">Amount</TableHead>
-                                        <TableHead className="text-center pl-16 md:pl-24">Details</TableHead>
+                                        <TableHead className="text-center ">Details</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
@@ -117,7 +118,7 @@ const OrdersContent = async () => {
                                         orders.map((order: Order) => {
                                             return (
                                                 <TableRow key={order._id}>
-                                        <TableCell className="font-medium py-4 text-center">{order._id}</TableCell>
+                                        <TableCell className="font-medium py-4 text-center" title={order._id}>#{order._id.slice(-8)}</TableCell>
                                         <TableCell className={`py-4 text-center font-medium ${paymentStatusColor(order.paymentStatus)}`}>{capitalize(order.paymentStatus)}</TableCell>
                                         <TableCell className="py-4 text-center">{capitalize(order.paymentMode)}</TableCell>
                                         <TableCell className="py-4 text-center">{new Date(order.createdAt).toLocaleString()}</TableCell>
@@ -125,7 +126,7 @@ const OrdersContent = async () => {
                                             <Badge variant={orderStatusVariant(order.orderStatus)}>{capitalize(order.orderStatus)}</Badge>
                                         </TableCell>
                                         <TableCell className="text-right font-medium py-4">₹{order.total.toFixed(2)}</TableCell>
-                                        <TableCell className="text-center py-4 pl-16 md:pl-24">
+                                        <TableCell className="text-center py-4 ">
                                             <Link href={`/order/${order._id}`} className="underline text-primary hover:text-primary/80 font-medium whitespace-nowrap">
                                                 More details
                                             </Link>
@@ -139,7 +140,7 @@ const OrdersContent = async () => {
                             </div>
 
                             {/* Mobile cards */}
-                            <div className="md:hidden space-y-3">
+                            <div className="lg:hidden space-y-3">
                                 {orders.map((order: Order) => (
                                     <Link href={`/order/${order._id}`} key={order._id} className="block">
                                         <Card className="p-4 hover:shadow-md transition-shadow">

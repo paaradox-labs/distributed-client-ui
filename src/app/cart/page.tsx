@@ -10,11 +10,11 @@ import CartItems from "./cartItems/cartItems";
 const Cart = ({ searchParams }: { searchParams: Promise<{ restaurantId?: string }> }) => {
     return (
         <section>
-            <div className="max-w-4xl mx-auto px-4 md:px-6 py-6">
-                <h1 className="text-lg font-bold">Shopping cart</h1>
+            <div className="max-w-4xl mx-auto px-4 md:px-6">
+                <h1 className="page-title">Your <em>cart.</em></h1>
                 <Suspense
                     fallback={
-                        <div className="bg-white rounded-lg p-4 sm:p-6 mt-6">
+                        <div className="bg-card border rounded-2xl p-4 sm:p-6 mt-6">
                             <div className="h-6 w-40 bg-gray-100 rounded animate-pulse" />
                             <div className="h-24 bg-gray-50 rounded mt-4 animate-pulse" />
                         </div>
@@ -38,10 +38,8 @@ async function CartContent({ searchParams }: { searchParams: Promise<{ restauran
 
     return (
         <>
-            {restaurantId && (
-                <p className="text-sm text-gray-500 mt-1">Restaurant ID: {restaurantId}</p>
-            )}
-            <div className="bg-white rounded-lg p-4 sm:p-6 mt-6">
+
+            <div className="bg-card border rounded-2xl p-4 sm:p-6 mt-6">
                 <CartItems restaurantId={restaurantId} />
             </div>
         </>

@@ -13,7 +13,7 @@ const Logout = () => {
   return (
     <Button onClick={async() => {
                 await logout(returnTo, restaurantId)
-              }} className="h-9 sm:h-10 px-4 sm:px-6 rounded-full font-semibold">
+              }} variant="outline" size="lg">
                 Logout
           </Button>
   )

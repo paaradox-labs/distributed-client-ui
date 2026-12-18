@@ -36,9 +36,9 @@ const CartItems = ({ restaurantId }: { restaurantId?: string }) => {
                 <p className="text-gray-500 text-center">
                     Your cart is empty!{' '}
                     <Link
-                        className="text-orange-500 hover:underline"
+                        className="text-primary font-medium hover:underline"
                         href={restaurantId ? `/?restaurantId=${restaurantId}` : '/'}>
-                        Continue shopping.
+                        Browse the menu
                     </Link>
                 </p>
             </div>
@@ -51,15 +51,15 @@ const CartItems = ({ restaurantId }: { restaurantId?: string }) => {
                 <CartItem key={cartItem.hash} item={cartItem} />
             ))}
             <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 mt-6 pt-4 border-t">
-                <span className="font-bold text-xl text-center sm:text-left">Total: &#8377;{finalTotal}</span>
+                <span className="font-bold text-xl text-center sm:text-left">Subtotal &#8377;{finalTotal}</span>
                 <Button
                  onClick={() => {
                         const id = restaurantId || localStorage.getItem('restaurantId')
                         router.push(id ? `/checkout/?restaurantId=${id}` : '/checkout')
                     }}
-                    className="w-full sm:w-auto"
+                    size="lg" className="w-full sm:w-auto"
                 >
-                    Proceed to Checkout
+                    Checkout
                     <ArrowRight size={16} className="ml-2" />
                 </Button>
             </div>

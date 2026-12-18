@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import Link from 'next/link';
-import Image from 'next/image';
+
 import { Suspense, useActionState, useEffect } from 'react';
 import { useFormStatus } from 'react-dom';
 import { LoaderCircle } from 'lucide-react';
@@ -15,7 +15,7 @@ import { sanitizeReturnTo } from '@/lib/safeRedirect';
 const SubmitButton = () => {
     const { pending } = useFormStatus();
     return (
-        <Button>
+        <Button size="lg" disabled={pending}>
             {pending ? (
                 <div className="flex items-center gap-2">
                     <LoaderCircle className="animate-spin" />
@@ -49,13 +49,13 @@ const LoginForm = () => {
     },[router, state, returnTo])
 
     return (
-        <div className="w-full lg:grid lg:min-h-[600px] lg:grid-cols-2 xl:min-h-[800px]">
-            <div className="flex items-center justify-center py-12">
-                <div className="mx-auto grid w-[350px] gap-6">
+        <div className="mx-auto max-w-md px-4">
+            <div className="mt-10 rounded-2xl border bg-card p-6 sm:p-8">
+                <div className="grid gap-6">
                     <div className="grid gap-2 text-center">
-                        <h1 className="text-3xl font-bold">Login</h1>
+                        <h1 className="text-3xl font-semibold tracking-tight">Welcome <em className="brand">back.</em></h1>
                         <p className="text-balance text-muted-foreground">
-                            Enter your email below to login to your account
+                            Sign in to manage your orders.
                         </p>
                     </div>
                     <form
@@ -75,11 +75,6 @@ const LoginForm = () => {
                             <div className="grid gap-2">
                                 <div className="flex items-center">
                                     <Label htmlFor="password">Password</Label>
-                                    <Link
-                                        href="/forgot-password"
-                                        className="ml-auto inline-block text-sm underline">
-                                        Forgot your password?
-                                    </Link>
                                 </div>
                                 <Input id="password" name="password" type="password" required />
                                 <p aria-live="polite" className={`${state?.type === "error" ? "text-red-500" : "text-green-500"}`}>
@@ -97,16 +92,6 @@ const LoginForm = () => {
                         </Link>
                     </div>
                 </div>
-            </div>
-            <div className="hidden bg-muted lg:block">
-                <Image
-                    src="/image.png"
-                    width={1920}
-                    height={1080}
-                    style={{ objectFit: 'cover' }}
-                    alt="Image"
-                    className="h-screen"
-                />
             </div>
         </div>
     );

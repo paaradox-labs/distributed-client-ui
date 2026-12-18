@@ -55,9 +55,9 @@ const AddAddress = ({customerId}: {customerId: string}) => {
      onOpenChange={setIsModelOpen}
      >
                                         <DialogTrigger asChild>
-                                            <Button size={'sm'} variant={'link'}>
+                                            <Button type="button" size="sm" variant="outline">
                                                 <Plus size={'16'} />
-                                                <span className="ml-2">Add New Address</span>
+                                                <span className="ml-2">Add address</span>
                                             </Button>
                                         </DialogTrigger>
                                         <DialogContent className="sm:max-w-[425px]">

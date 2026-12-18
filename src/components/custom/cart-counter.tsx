@@ -1,7 +1,8 @@
 "use client"
 
 import { useAppSelector } from "@/lib/store/hooks"
-import { ShoppingBasket } from "lucide-react"
+import { ShoppingBag } from "lucide-react"
+import { Button } from "../ui/button"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 
@@ -15,18 +16,14 @@ const CartCounter = () => {
     ? `/cart?restaurantId=${searchParams.get('restaurantId')}`
     : '/cart'
 
+  const count = cartItems.reduce((total, item) => total + item.qty, 0)
   return (
-    <>
-    <div className="relative">
-            <Link href={cartHref}>
-              <ShoppingBasket className="hover:text-primary transition-colors h-6 w-6" />
-            </Link>
-            <span className="absolute -top-3 -right-3 h-5 w-5 flex items-center justify-center rounded-full bg-primary font-bold text-white text-xs">
-              {cartItems.length}
-            </span>
-          </div>
-    </>
+    <Button asChild size="lg">
+      <Link href={cartHref} aria-label={`Cart, ${count} items`}>
+        <ShoppingBag /><span className="hidden sm:inline">Cart</span>
+        <span className="rounded-md bg-white/20 px-1.5 text-xs">{count}</span>
+      </Link>
+    </Button>
   )
 }
-
 export default CartCounter

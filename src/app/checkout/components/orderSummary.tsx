@@ -83,11 +83,19 @@ const OrderSummary = ({isPlaceOrderPending,handleCouponCodeChange}: {handleCoupo
     }
 
   return (
-    <Card className="w-full lg:w-2/5 border-none h-auto self-start">
+    <Card className="w-full lg:w-2/5 border-none h-auto self-start lg:sticky lg:top-24">
                 <CardHeader>
                     <CardTitle>Order summary</CardTitle>
                 </CardHeader>
-                <CardContent className="grid gap-4 pt-6">
+                <CardContent className="grid gap-4">
+                    <ul className="space-y-3 border-b pb-4 text-sm">
+                        {cart.map(item => (
+                            <li key={item.hash} className="flex justify-between gap-3">
+                                <span>{item.qty} × {item.name}</span>
+                                <span>₹{item.qty * getItemTotal(item)}</span>
+                            </li>
+                        ))}
+                    </ul>
                     <div className="flex items-center justify-between">
                         <span>Subtotal</span>
                         <span className="font-bold">₹{subTotal}</span>
@@ -139,7 +147,7 @@ const OrderSummary = ({isPlaceOrderPending,handleCouponCodeChange}: {handleCoupo
                             }}
                         />
 
-                        <Button onClick={handleCouponValidation} variant={'outline'} disabled={isPending} className="sm:w-auto">
+                        <Button type="button" onClick={handleCouponValidation} variant={'outline'} disabled={isPending} className="sm:w-auto">
                             {isPending ? (
                                 <>
                                     <LoaderCircle className="animate-spin"/>
@@ -152,7 +160,7 @@ const OrderSummary = ({isPlaceOrderPending,handleCouponCodeChange}: {handleCoupo
                     </div>
 
                     <div className="mt-6">
-                        <Button disabled={isPlaceOrderPending} className="w-full">
+                        <Button size="lg" disabled={isPlaceOrderPending || !cart.length} className="w-full">
                         {isPlaceOrderPending ? (
                             <span className="flex items-center gap-2">
                                 <LoaderCircle className="animate-spin" />

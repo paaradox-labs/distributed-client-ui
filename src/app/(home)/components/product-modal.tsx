@@ -1,9 +1,9 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { DialogTitle, DialogTrigger, DialogContent, Dialog } from "@/components/ui/dialog"
+import { Sheet, SheetTitle, SheetContent, SheetTrigger, SheetDescription, SheetHeader, SheetFooter } from "@/components/ui/sheet"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
-import { ShoppingCart } from "lucide-react"
+import { ShoppingCart, Plus } from "lucide-react"
 import ToppingList from "./topping-list"
 import Image from "next/image"
 import { Label } from "@/components/ui/label"
@@ -11,21 +11,20 @@ import { Product, Topping } from "@/lib/types"
 import { startTransition, Suspense, useMemo, useState } from "react"
 import { useAppDispatch, useAppSelector } from "@/lib/store/hooks"
 import { addToCart, CartItem } from "@/lib/store/features/cart/cartSlice"
-import { cn, hashTheItem } from "@/lib/utils"
+import { getFromPrice, hashTheItem } from "@/lib/utils"
 import { toast } from "sonner"
 
 type ChosenConfig = {
      [key: string]: string
 }
 
-type PropTypes = { product: Product }
+export type ProductModalProps = {
+  product: Product
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}
 
-
-const ProductModal = ({
-    product
-}: PropTypes) => {
-
-    const [dialogOpen, setDialogOpen] = useState(false)
+const ProductModal = ({ product, open, onOpenChange }: ProductModalProps) => {
     const cartItems = useAppSelector((state) => state.cart.cartItems)
     const dispatch = useAppDispatch()
 
@@ -92,7 +91,7 @@ const ProductModal = ({
         };
         dispatch(addToCart(itemToAdd));
         setSelectedToppings([]);
-        setDialogOpen(false);
+        onOpenChange(false);
         toast.success("Item added to cart.")
     }
     
@@ -110,88 +109,46 @@ const ProductModal = ({
     }
 
   return (
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogTitle className="sr-only"/>
-  <DialogTrigger
-  className="bg-orange-500 hover:bg-orange-500/90 text-white px-6 py-2 rounded-full shadow hover:shadow-lg outline-none focus:outline-none ease-linear transition-all duration-150"
-  >Choose</DialogTrigger>
-  <DialogContent className="max-w-[calc(100%-2rem)] sm:max-w-3xl p-0 overflow-y-auto max-h-[90dvh]">
-    <div className="flex flex-col md:flex-row">
-      <div className="w-full md:w-1/3 bg-white rounded-t-lg md:rounded-l-lg md:rounded-t-none p-6 md:p-8 flex items-center justify-center">
-        <div className="relative h-40 w-40 sm:h-[180px] sm:w-[180px] md:h-[250px] md:w-[250px] rounded-xl overflow-hidden">
-          <Image
-            src={product.image}
-            alt={product.name}
-            fill
-            className="object-contain"
-            sizes="(max-width: 768px) 160px, (max-width: 1024px) 180px, 250px"
-          />
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetTrigger asChild>
+        <Button variant="outline" className="bg-white text-primary after:absolute after:inset-0"
+          aria-label={`Customize ${product.name} from ₹${getFromPrice(product)}`}>
+          <Plus /> ₹{getFromPrice(product)}
+        </Button>
+      </SheetTrigger>
+      <SheetContent className="w-full gap-0 sm:max-w-md">
+        <SheetHeader className="border-b p-6">
+          <SheetTitle className="pr-6 text-xl font-semibold">{product.name}</SheetTitle>
+          <SheetDescription>{product.description}</SheetDescription>
+        </SheetHeader>
+        <div className="flex-1 overflow-y-auto px-6 py-4">
+          <Image src={product.image} alt="" width={140} height={140} className="mx-auto aspect-square rounded-xl object-cover" />
+          {Object.entries(product.category.priceConfiguration).map(([key, config]) => (
+            <div key={key} className="mt-4">
+              <h3 className="mb-2 font-semibold">{key}</h3>
+              <RadioGroup aria-label={key} value={chosenConfig[key]} onValueChange={option => handleRadioChange(key, option)}>
+                {config.availableOptions.map(option => (
+                  <Label key={option} className="flex min-h-9 cursor-pointer items-center gap-3">
+                    <RadioGroupItem value={option} />{option}
+                    <span className="ml-auto">{config.priceType === "base" ? "" : "+"}₹{product.priceConfiguration[key]?.availableOptions[option] ?? 0}</span>
+                  </Label>
+                ))}
+              </RadioGroup>
+            </div>
+          ))}
+          {product.category.name === "Pizza" && (
+            <Suspense fallback="Loading toppings…">
+              <ToppingList selectedToppings={selectedToppings} handleCheckBoxCheck={handleCheckBoxCheck} />
+            </Suspense>
+          )}
         </div>
-      </div>
-      <div className="w-full md:w-2/3 p-6 md:p-8 bg-muted">
-         <h3 className="text-xl font-bold">{product.name}</h3>
-         <p className="mt-1 text-sm md:text-base">{product.description}</p>
-
-    {Object.entries(product.category.priceConfiguration).map(([key,value]) => {
-        return(
-            <div key={key}>
-        <h4 className="mt-6 font-semibold">
-          Choose the {`${key}`}
-        </h4>
-      <RadioGroup
-                                        onValueChange={(data) => {
-                                            handleRadioChange(key, data)
-                                        }}
-                                        defaultValue={value.availableOptions[0]}
-                                        className="grid grid-cols-2 sm:grid-cols-3 gap-2 md:gap-4 mt-3">
-                                        {
-                                            value.availableOptions.map((option) => {
-                                                return(
-                                                    <div key={option}>
-                                            <RadioGroupItem
-                                                value={option}
-                                                id={option}
-                                                className="peer sr-only"
-                                                aria-label={option}
-                                            />
-                                            <Label
-                                                htmlFor={option}
-                                                className="flex flex-col items-center justify-between rounded-md border-2 bg-white p-3 md:p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary text-sm md:text-base">
-                                                {option}
-                                            </Label>
-                                        </div>
-                                                )
-                                            })
-                                        }
-        </RadioGroup>
-                                </div>
-        )
-    })}
-
-    {/* Todo: make this condition dynamic (add  hasToppings field in category service (backend work)) */}
-    {/* This is a temp solution and not scalabale */}
-    {
-        product.category.name === "Pizza" && (
-            <Suspense fallback={`Toppings Loading...`}>
-        <ToppingList selectedToppings={selectedToppings} handleCheckBoxCheck={handleCheckBoxCheck} />
-        </Suspense>
-        )
-    }
-        <div className="mt-6 md:mt-12 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <span className="font-bold text-lg">
-                {totalPrice}
-            </span>
-            <Button disabled={alreadyHasInCart} className={cn("w-full sm:w-auto", alreadyHasInCart ? "bg-green-600 disabled:opacity-90" : "bg-primary")} onClick={() => handleAddToCart(product)}>
-                <ShoppingCart size={`20`} />
-                <span className="ml-2">
-                    {alreadyHasInCart ? "Already in cart": "Add to cart"}
-                </span>
-            </Button>
-        </div>
-        </div>
-        </div>  
-  </DialogContent>
-    </Dialog>
+        <SheetFooter className="border-t p-6">
+          <Button size="lg" disabled={alreadyHasInCart} onClick={() => handleAddToCart(product)}>
+            <ShoppingCart /> {alreadyHasInCart ? "Already in cart" : "Add to cart"} · ₹{totalPrice}
+          </Button>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   )
 }
 

@@ -104,11 +104,12 @@ export default function CustomerForm() {
     return (
         
         <Form {...customerForm} >
+            <h1 className="page-title"><em>Checkout.</em></h1>
             <form onSubmit={customerForm.handleSubmit(handlePlaceOrder)}>
-                <div className="flex flex-col lg:flex-row max-w-7xl mx-auto gap-6 mt-8 md:mt-16 px-4 md:px-6">
+                <div className="flex flex-col lg:flex-row max-w-[1100px] mx-auto gap-6 px-4 md:px-6">
             <Card className="w-full lg:w-3/5 border-none">
                 <CardHeader>
-                    <CardTitle>Customer details</CardTitle>
+                    <CardTitle>Delivery details</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="grid gap-6">
@@ -139,7 +140,7 @@ export default function CustomerForm() {
                                         {
                                             customer?.addresses.map((address) => {
                                                 return(
-                                                     <Card className="p-4" key={address.text}>
+                                                     <Card className="p-4 has-[[data-state=checked]]:bg-accent" key={address.text}>
                                         <div className="flex items-start space-x-2">
                                             <FormControl>
                                                 <RadioGroupItem value={address.text} id={address.text} className="mt-0.5" />
@@ -162,7 +163,7 @@ export default function CustomerForm() {
                             </div>
                         </div>
                         <div className="grid gap-3">
-                            <Label>Payment Mode</Label>
+                            <Label>Payment method</Label>
                             <FormField name='paymentMode' control={customerForm.control} render={({field}) => {
                                 return <FormItem>
                                     <FormControl>
@@ -180,7 +181,7 @@ onValueChange={field.onChange}
                                     </FormControl>
                                     <Label
                                         htmlFor={'card'}
-                                        className="flex items-center justify-center rounded-md border-2 bg-white p-2 h-16 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+                                        className="flex items-center justify-center rounded-md border bg-background p-2 h-12 cursor-pointer peer-focus-visible:ring-2 peer-data-[state=checked]:bg-accent hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
                                         <CreditCard size={'20'} />
                                         <span className="ml-2">Card</span>
                                     </Label>
@@ -196,7 +197,7 @@ onValueChange={field.onChange}
                                     </FormControl>
                                     <Label
                                         htmlFor={'cash'}
-                                        className="flex items-center justify-center rounded-md border-2 bg-white p-2 h-16 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+                                        className="flex items-center justify-center rounded-md border bg-background p-2 h-12 cursor-pointer peer-focus-visible:ring-2 peer-data-[state=checked]:bg-accent hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
                                         <Coins size={'20'} />
                                         <span className="ml-2 text-md">Cash</span>
                                     </Label>
@@ -209,11 +210,11 @@ onValueChange={field.onChange}
                             </FormField>
                         </div>
                         <div className="grid gap-3">
-                            <Label htmlFor="fname">Comment</Label>
+                            <Label htmlFor="comment">Delivery notes (optional)</Label>
                             <FormField name='comment' control={customerForm.control} render={({field}) => {
                                 return <FormItem>
                                     <FormControl>
-                                        <Textarea {...field} />
+                                        <Textarea id="comment" {...field} />
                                     </FormControl>
                                 </FormItem>
                             }}>                                
